@@ -12,6 +12,7 @@ const columns: FooterColumn[] = [
   {
     title: 'Product',
     links: [
+      { label: 'Try Demo', href: '/demo' },
       { label: 'Sign In', href: '/login' },
       { label: 'Features', href: '#features' },
       { label: 'Repository', href: welcomeLinks.githubRepo, external: true },

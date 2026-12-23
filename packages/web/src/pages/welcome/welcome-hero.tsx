@@ -1,10 +1,10 @@
-import { ArrowRight, Github, Sparkles } from 'lucide-react'
+import { ArrowRight, Github, Play, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { welcomeLinks } from './welcome-links'
 
-export function WelcomeHero() {
+export function WelcomeHero({ onTryDemo }: WelcomeHeroProps) {
   return (
     <section className="relative overflow-hidden border-b border-border/80">
       <div
@@ -39,7 +39,17 @@ export function WelcomeHero() {
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
-          <Button size="lg" variant="outline" asChild className="gap-2">
+          <Button
+            type="button"
+            size="lg"
+            variant="outline"
+            onClick={onTryDemo}
+            className="gap-2 border-primary/40 bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary"
+          >
+            <Play className="h-4 w-4" />
+            <span>Try Demo</span>
+          </Button>
+          <Button size="lg" variant="ghost" asChild className="gap-2">
             <a href={welcomeLinks.githubRepo} target="_blank" rel="noopener noreferrer">
               <Github className="h-4 w-4" />
               <span>View on GitHub</span>
@@ -62,4 +72,8 @@ export function WelcomeHero() {
       </div>
     </section>
   )
+}
+
+export interface WelcomeHeroProps {
+  onTryDemo: () => void
 }

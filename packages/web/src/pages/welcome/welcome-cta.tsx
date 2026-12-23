@@ -1,9 +1,9 @@
-import { ArrowRight, Github } from 'lucide-react'
+import { ArrowRight, Github, Play } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { welcomeLinks } from './welcome-links'
 
-export function WelcomeCta() {
+export function WelcomeCta({ onTryDemo }: WelcomeCtaProps) {
   return (
     <section className="border-y border-border/80 bg-card/40">
       <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 lg:px-8">
@@ -22,7 +22,17 @@ export function WelcomeCta() {
               <ArrowRight className="h-4 w-4" />
             </Link>
           </Button>
-          <Button size="lg" variant="outline" asChild className="gap-2">
+          <Button
+            type="button"
+            size="lg"
+            variant="outline"
+            onClick={onTryDemo}
+            className="gap-2 border-primary/40 bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary"
+          >
+            <Play className="h-4 w-4" />
+            <span>Try Demo</span>
+          </Button>
+          <Button size="lg" variant="ghost" asChild className="gap-2">
             <a href={welcomeLinks.githubRepo} target="_blank" rel="noopener noreferrer">
               <Github className="h-4 w-4" />
               <span>Self-Host on GitHub</span>
@@ -32,4 +42,8 @@ export function WelcomeCta() {
       </div>
     </section>
   )
+}
+
+export interface WelcomeCtaProps {
+  onTryDemo: () => void
 }

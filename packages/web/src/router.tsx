@@ -30,6 +30,7 @@ const DevelopersPage = lazy(() => import('./pages/developers'))
 const SettingsPage = lazy(() => import('./pages/settings'))
 const LoginPage = lazy(() => import('./pages/auth/login'))
 const ConnectPage = lazy(() => import('./pages/connect'))
+const DemoPage = lazy(() => import('./pages/demo'))
 const WelcomePage = lazy(() => import('./pages/welcome'))
 const NotFoundPage = lazy(() => import('./pages/not-found'))
 
@@ -43,6 +44,10 @@ export const router = createBrowserRouter([
   {
     path: '/welcome',
     element: withSuspense(WelcomePage),
+  },
+  {
+    path: '/demo',
+    element: withSuspense(DemoPage),
   },
   {
     path: '/login',

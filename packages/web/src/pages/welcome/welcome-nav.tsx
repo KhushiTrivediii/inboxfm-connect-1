@@ -1,10 +1,10 @@
-import { Github } from 'lucide-react'
+import { Github, Play } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { LogoMark } from './logo-mark'
 import { welcomeLinks } from './welcome-links'
 
-export function WelcomeNav() {
+export function WelcomeNav({ onTryDemo }: WelcomeNavProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-border/80 bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -34,6 +34,16 @@ export function WelcomeNav() {
               <span>Star on GitHub</span>
             </a>
           </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onTryDemo}
+            className="border-primary/40 bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary"
+          >
+            <Play className="h-3.5 w-3.5" />
+            <span>Try Demo</span>
+          </Button>
           <Button size="sm" asChild>
             <Link to="/login">Sign In</Link>
           </Button>
@@ -41,4 +51,8 @@ export function WelcomeNav() {
       </div>
     </header>
   )
+}
+
+export interface WelcomeNavProps {
+  onTryDemo: () => void
 }

@@ -126,6 +126,18 @@ describe('router', () => {
     expect(container.querySelector('aside')).toBeNull()
     expect(document.body.textContent).toContain('Workflow automation built for')
     expect(document.body.querySelector('a[href="/login"]')).not.toBeNull()
+    expect(document.body.textContent).toContain('Try Demo')
+  }, 15000)
+
+  it('serves the public interactive demo route at /demo without requiring authentication', async () => {
+    signOutTestUser()
+    const container = await navigateAndMount('/demo')
+
+    await waitFor(() => document.body.textContent?.includes('Experience InboxFM') === true)
+
+    expect(container.querySelector('aside')).toBeNull()
+    expect(document.body.textContent).toContain('Explore InboxFM in seconds')
+    expect(document.body.querySelector('a[href="/welcome"]')).not.toBeNull()
   }, 15000)
 
   it('redirects unauthenticated users to the /login page preserving return URL', async () => {
