@@ -367,7 +367,7 @@ export function DemoOverviewView({
             </h2>
             <p className="text-xs text-muted-foreground">
               {t(
-                'Create your account to connect Gmail, Google Calendar, Slack, and 400+ integrations securely.'
+                'Create your account to connect Gmail, Google Calendar, Slack, and other supported integrations securely.'
               )}
             </p>
           </div>

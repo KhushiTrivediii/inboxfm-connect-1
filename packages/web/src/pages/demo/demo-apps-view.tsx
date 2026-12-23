@@ -54,7 +54,7 @@ export function DemoAppsView({
         <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
         <p className="text-xs leading-relaxed text-foreground/90">
           {t(
-            'Demo notice: All integrations below are shown in preview mode only and are NOT connected to any live account. Create an InboxFM account to securely connect Gmail, Slack, Google Calendar, and 400+ supported integrations.'
+            'Demo notice: All integrations below are shown in preview mode only and are NOT connected to any live account. Create an InboxFM account to securely connect Gmail, Slack, Google Calendar, and other supported integrations.'
           )}
         </p>
       </div>
