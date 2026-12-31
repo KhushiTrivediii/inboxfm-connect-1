@@ -1,3 +1,4 @@
+import { formErrors } from '@inboxfm-connect/core-utils'
 import { z } from 'zod'
 
 const GMAIL_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
@@ -104,7 +105,7 @@ export const AssistantUiBlockSchema = z.discriminatedUnion('type', [
 ])
 
 export const AssistantPromptRequestSchema = z.object({
-    projectId: z.string().min(1, 'Required'),
+    projectId: z.string().min(1, formErrors.required),
     prompt: z.string().trim().min(1, 'Please enter a prompt').max(1000),
     connectionId: z.string().min(1).optional(),
     maxResults: z.number().int().min(1).max(50).optional(),
@@ -119,7 +120,7 @@ export const AssistantPromptResponseSchema = z.object({
 })
 
 export const MailConnectionsRequestSchema = z.object({
-    projectId: z.string().min(1, 'Required'),
+    projectId: z.string().min(1, formErrors.required),
 })
 
 export const MailConnectionsResponseSchema = z.object({
@@ -127,8 +128,8 @@ export const MailConnectionsResponseSchema = z.object({
 })
 
 export const MailListRequestSchema = z.object({
-    projectId: z.string().min(1, 'Required'),
-    connectionId: z.string().min(1, 'Required'),
+    projectId: z.string().min(1, formErrors.required),
+    connectionId: z.string().min(1, formErrors.required),
     query: z.string().max(500).optional(),
     labelId: MailLabelIdSchema.optional(),
     pageToken: z.string().max(500).optional(),
@@ -136,14 +137,14 @@ export const MailListRequestSchema = z.object({
 })
 
 export const MailMessageRequestSchema = z.object({
-    projectId: z.string().min(1, 'Required'),
-    connectionId: z.string().min(1, 'Required'),
+    projectId: z.string().min(1, formErrors.required),
+    connectionId: z.string().min(1, formErrors.required),
     messageId: z.string().regex(GMAIL_ID_PATTERN, 'Invalid mail identifier'),
 })
 
 export const MailThreadRequestSchema = z.object({
-    projectId: z.string().min(1, 'Required'),
-    connectionId: z.string().min(1, 'Required'),
+    projectId: z.string().min(1, formErrors.required),
+    connectionId: z.string().min(1, formErrors.required),
     threadId: z.string().regex(GMAIL_ID_PATTERN, 'Invalid mail identifier'),
 })
 

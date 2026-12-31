@@ -306,16 +306,10 @@ async function fetchMessageSummariesInBatches({
                 const detailResult = await tryCatch(() =>
                     client.get(`/users/me/messages/${encodeURIComponent(ref.id)}`, {
                         headers: { Authorization: `Bearer ${accessToken}` },
-                        params: [
-                            ['format', 'metadata'],
-                            ['metadataHeaders', 'Subject'],
-                            ['metadataHeaders', 'From'],
-                            ['metadataHeaders', 'To'],
-                            ['metadataHeaders', 'Date'],
-                        ].reduce<URLSearchParams>((params, [key, value]) => {
-                            params.append(key, value)
-                            return params
-                        }, new URLSearchParams()),
+                        params: {
+                            format: 'full',
+                            fields: GMAIL_SUMMARY_FIELDS,
+                        },
                     }),
                 )
 
@@ -453,6 +447,8 @@ const MAX_GMAIL_RESPONSE_BYTES = 15 * 1024 * 1024
 const DEFAULT_MAX_RESULTS = 20
 const MAX_RESULTS_LIMIT = 50
 const METADATA_BATCH_SIZE = 10
+// Partial response mask: fetches headers and attachment metadata across nested MIME parts while omitting body.data.
+const GMAIL_SUMMARY_FIELDS = 'id,threadId,labelIds,snippet,internalDate,payload(headers,filename,partId,mimeType,body(attachmentId,size),parts(partId,mimeType,filename,body(attachmentId,size),parts(partId,mimeType,filename,body(attachmentId,size),parts(partId,mimeType,filename,body(attachmentId,size)))))'
 
 const GMAIL_PIECE_NAMES = [
     '@inboxfm-connect/piece-gmail',

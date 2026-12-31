@@ -103,6 +103,18 @@ function resolveGmailConnection({
     if (requestedConnectionId) {
         const match = connections.find((conn) => conn.id === requestedConnectionId)
         if (match) {
+            if (match.status !== AppConnectionStatus.ACTIVE) {
+                const message = 'Your Gmail connection is not active. Please reconnect Gmail in Connections to view your mail live.'
+                return {
+                    connection: undefined,
+                    message,
+                    block: {
+                        type: 'mail_connection_required',
+                        provider: 'gmail',
+                        message,
+                    },
+                }
+            }
             return { connection: match, block: undefined, message: '' }
         }
     }

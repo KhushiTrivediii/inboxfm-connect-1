@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Loader2, Mail, Paperclip, RefreshCw, Search, ShieldCheck, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
@@ -22,6 +22,8 @@ const LABEL_OPTIONS: Array<{ id: MailLabelId; label: string }> = [
   { id: 'STARRED', label: 'Starred' },
   { id: 'SENT', label: 'Sent' },
   { id: 'DRAFT', label: 'Drafts' },
+  { id: 'SPAM', label: 'Spam' },
+  { id: 'TRASH', label: 'Trash' },
 ]
 
 function parseSenderName(from: string): string {
@@ -81,6 +83,10 @@ export function GenerativeMailCard({
   const [isLoadingMessage, setIsLoadingMessage] = useState(false)
   const [isLoadingThread, setIsLoadingThread] = useState(false)
   const [messageError, setMessageError] = useState<string | null>(null)
+  const listRequestIdRef = useRef(0)
+  const messageRequestIdRef = useRef(0)
+  const threadRequestIdRef = useRef(0)
+  const isListBusy = isRefreshing || isLoadingMore
 
   async function fetchList({
     query,
@@ -93,6 +99,7 @@ export function GenerativeMailCard({
     pageToken?: string
     append: boolean
   }) {
+    const requestId = ++listRequestIdRef.current
     if (append) {
       setIsLoadingMore(true)
     } else {
@@ -108,45 +115,69 @@ export function GenerativeMailCard({
         pageToken,
         maxResults: 20,
       })
+      if (requestId !== listRequestIdRef.current) {
+        return
+      }
       setMessages((prev) => (append ? [...prev, ...response.messages] : response.messages))
       setActiveQuery(query)
       setActiveLabel(labelId)
       setNextPageToken(response.nextPageToken)
       if (!append) {
+        messageRequestIdRef.current += 1
+        threadRequestIdRef.current += 1
         setSelectedId(null)
         setSelectedMessage(null)
         setSelectedThread(null)
+        setIsLoadingMessage(false)
+        setIsLoadingThread(false)
         setMessageError(null)
       }
     } catch (error) {
+      if (requestId !== listRequestIdRef.current) {
+        return
+      }
       setListError(getErrorMessage(error, t('Failed to fetch emails from Gmail.')))
     } finally {
-      setIsRefreshing(false)
-      setIsLoadingMore(false)
+      if (requestId === listRequestIdRef.current) {
+        setIsRefreshing(false)
+        setIsLoadingMore(false)
+      }
     }
   }
 
   async function handleSelectMessage(summary: MailSummary) {
+    const requestId = ++messageRequestIdRef.current
+    threadRequestIdRef.current += 1
     setSelectedId(summary.id)
     setSelectedMessage(null)
     setSelectedThread(null)
     setMessageError(null)
     setIsLoadingMessage(true)
+    setIsLoadingThread(false)
 
     try {
       const detail = await assistantApi.getMailMessage({
         connectionId: block.connectionId,
         messageId: summary.id,
       })
+      if (requestId !== messageRequestIdRef.current) {
+        return
+      }
       setSelectedMessage(detail)
     } catch (error) {
+      if (requestId !== messageRequestIdRef.current) {
+        return
+      }
       setMessageError(getErrorMessage(error, t('Failed to load this email from Gmail.')))
     } finally {
-      setIsLoadingMessage(false)
+      if (requestId === messageRequestIdRef.current) {
+        setIsLoadingMessage(false)
+      }
     }
   }
 
   async function handleLoadThread(threadId: string) {
+    const requestId = ++threadRequestIdRef.current
     setIsLoadingThread(true)
     setMessageError(null)
 
@@ -155,11 +186,19 @@ export function GenerativeMailCard({
         connectionId: block.connectionId,
         threadId,
       })
+      if (requestId !== threadRequestIdRef.current) {
+        return
+      }
       setSelectedThread(thread)
     } catch (error) {
+      if (requestId !== threadRequestIdRef.current) {
+        return
+      }
       setMessageError(getErrorMessage(error, t('Failed to load thread from Gmail.')))
     } finally {
-      setIsLoadingThread(false)
+      if (requestId === threadRequestIdRef.current) {
+        setIsLoadingThread(false)
+      }
     }
   }
 
@@ -173,9 +212,13 @@ export function GenerativeMailCard({
   }
 
   function handleClearViewer() {
+    messageRequestIdRef.current += 1
+    threadRequestIdRef.current += 1
     setSelectedId(null)
     setSelectedMessage(null)
     setSelectedThread(null)
+    setIsLoadingMessage(false)
+    setIsLoadingThread(false)
     setMessageError(null)
   }
 
@@ -203,7 +246,7 @@ export function GenerativeMailCard({
               variant="outline"
               size="sm"
               className="h-7 px-2 text-[11px]"
-              disabled={isRefreshing}
+              disabled={isListBusy}
               onClick={() =>
                 void fetchList({ query: activeQuery, labelId: activeLabel, append: false })
               }
@@ -236,10 +279,11 @@ export function GenerativeMailCard({
                 value={queryInput}
                 onChange={(event) => setQueryInput(event.target.value)}
                 placeholder={t('Filter mail (e.g. from:alice invoice)...')}
+                aria-label={t('Filter mail (e.g. from:alice invoice)...')}
                 className="h-8 pl-8 text-xs"
               />
             </div>
-            <Button type="submit" size="sm" variant="secondary" className="h-8 text-xs" disabled={isRefreshing}>
+            <Button type="submit" size="sm" variant="secondary" className="h-8 text-xs" disabled={isListBusy}>
               {t('Search')}
             </Button>
           </form>
@@ -251,8 +295,9 @@ export function GenerativeMailCard({
                 type="button"
                 size="sm"
                 variant={activeLabel === option.id ? 'default' : 'outline'}
+                aria-pressed={activeLabel === option.id}
                 className="h-7 px-2 text-[11px]"
-                disabled={isRefreshing}
+                disabled={isListBusy}
                 onClick={() =>
                   void fetchList({
                     query: queryInput.trim(),
@@ -270,7 +315,10 @@ export function GenerativeMailCard({
 
       <CardContent className="p-3">
         {listError && (
-          <div className="mb-3 rounded-md border border-destructive/30 bg-destructive/5 p-2.5 text-xs text-destructive">
+          <div
+            role="alert"
+            className="mb-3 rounded-md border border-destructive/30 bg-destructive/5 p-2.5 text-xs text-destructive"
+          >
             {listError}
           </div>
         )}
@@ -291,6 +339,7 @@ export function GenerativeMailCard({
                   <button
                     key={item.id}
                     type="button"
+                    aria-current={selectedId === item.id ? 'true' : undefined}
                     onClick={() => void handleSelectMessage(item)}
                     className={cn(
                       'flex w-full flex-col gap-1 px-3 py-2.5 text-left transition-colors hover:bg-muted/60 cursor-pointer',
@@ -301,6 +350,7 @@ export function GenerativeMailCard({
                       <div className="flex items-center gap-1.5 min-w-0">
                         {item.isUnread && (
                           <span
+                            role="img"
                             className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
                             aria-label={t('Unread')}
                           />
@@ -350,7 +400,7 @@ export function GenerativeMailCard({
                 variant="outline"
                 size="sm"
                 className="w-full text-xs"
-                disabled={isLoadingMore}
+                disabled={isListBusy}
                 onClick={() =>
                   void fetchList({
                     query: activeQuery,

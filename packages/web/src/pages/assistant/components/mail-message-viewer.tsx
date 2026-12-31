@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import type { MailDetail, MailThread } from '@/lib/api/assistant'
+import { useTheme } from '@/lib/theme/theme-provider'
 
 function formatFullDate(value: string): string {
   if (!value) {
@@ -29,7 +30,12 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-function buildSandboxedHtmlDocument(html: string): string {
+function buildSandboxedHtmlDocument({ html, isDark }: { html: string; isDark: boolean }): string {
+  const textColor = isDark ? '#e5e7eb' : '#1f2937'
+  const backgroundColor = isDark ? '#111827' : '#ffffff'
+  const linkColor = isDark ? '#a78bfa' : '#6d28d9'
+  const colorScheme = isDark ? 'dark' : 'light'
+
   // Restrictive CSP inside sandboxed iframe: no scripts, no forms, no same-origin access.
   return `<!DOCTYPE html>
 <html>
@@ -43,12 +49,13 @@ function buildSandboxedHtmlDocument(html: string): string {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 13px;
     line-height: 1.5;
-    color: #1f2937;
-    background: #ffffff;
+    color-scheme: ${colorScheme};
+    color: ${textColor};
+    background: ${backgroundColor};
     overflow-wrap: break-word;
   }
   img { max-width: 100%; height: auto; }
-  a { color: #6d28d9; }
+  a { color: ${linkColor}; }
 </style>
 </head>
 <body>${html}</body>
@@ -57,6 +64,7 @@ function buildSandboxedHtmlDocument(html: string): string {
 
 function MessageBody({ message }: { message: MailDetail }) {
   const { t } = useTranslation()
+  const { isDark } = useTheme()
   const hasHtml = message.htmlBody.trim().length > 0
   const hasText = message.textBody.trim().length > 0
   const [viewMode, setViewMode] = useState<'html' | 'text'>(hasHtml ? 'html' : 'text')
@@ -69,6 +77,7 @@ function MessageBody({ message }: { message: MailDetail }) {
             type="button"
             variant={viewMode === 'html' ? 'secondary' : 'ghost'}
             size="sm"
+            aria-pressed={viewMode === 'html'}
             className="h-7 px-2.5 text-[11px]"
             onClick={() => setViewMode('html')}
           >
@@ -78,6 +87,7 @@ function MessageBody({ message }: { message: MailDetail }) {
             type="button"
             variant={viewMode === 'text' ? 'secondary' : 'ghost'}
             size="sm"
+            aria-pressed={viewMode === 'text'}
             className="h-7 px-2.5 text-[11px]"
             onClick={() => setViewMode('text')}
           >
@@ -91,8 +101,8 @@ function MessageBody({ message }: { message: MailDetail }) {
           title={message.subject || t('Email content')}
           sandbox=""
           referrerPolicy="no-referrer"
-          srcDoc={buildSandboxedHtmlDocument(message.htmlBody)}
-          className="h-[340px] w-full rounded-md border border-border bg-white"
+          srcDoc={buildSandboxedHtmlDocument({ html: message.htmlBody, isDark })}
+          className="h-[340px] w-full rounded-md border border-border bg-background"
         />
       ) : (
         <pre className="max-h-[340px] overflow-auto whitespace-pre-wrap rounded-md border border-border bg-muted/30 p-3 font-sans text-xs leading-relaxed text-foreground">
@@ -151,7 +161,10 @@ export function MailMessageViewer({
 
   if (error) {
     return (
-      <div className="flex h-full min-h-[240px] flex-col items-center justify-center gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-6 text-center">
+      <div
+        role="alert"
+        className="flex h-full min-h-[240px] flex-col items-center justify-center gap-2 rounded-md border border-destructive/30 bg-destructive/5 p-6 text-center"
+      >
         <p className="text-xs font-medium text-destructive">{error}</p>
       </div>
     )

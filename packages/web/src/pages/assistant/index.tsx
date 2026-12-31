@@ -203,6 +203,7 @@ export default function AssistantPage() {
                 value={promptInput}
                 onChange={(event) => setPromptInput(event.target.value)}
                 placeholder={t('Ask Inboxfm, e.g. "open mail" or "show unread emails from alice"...')}
+                aria-label={t('Ask Inboxfm, e.g. "open mail" or "show unread emails from alice"...')}
                 className="pl-9 text-sm"
                 disabled={isSubmitting}
               />
@@ -236,7 +237,10 @@ export default function AssistantPage() {
           </div>
 
           {submitError && (
-            <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+            <div
+              role="alert"
+              className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive"
+            >
               {submitError}
             </div>
           )}
